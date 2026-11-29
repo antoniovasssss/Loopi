@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Loopi</string>
+    <string name="accessibility_service_label">Loopi feed detection</string>
+    <string name="accessibility_service_description">Loopi detects when a short-form video feed (YouTube Shorts, Instagram Reels, TikTok, X, Facebook Reels) is on screen, so it can track your time and swipes and enforce the limits you set. It does not read messages, passwords or typed text. All data stays on your phone.</string>
 </resources>

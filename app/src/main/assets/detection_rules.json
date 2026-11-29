@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "apps": [
+    {
+      "app": "YOUTUBE_SHORTS",
+      "packages": ["com.google.android.youtube"],
+      "wholeApp": false,
+      "viewIds": ["reel_recycler", "reel_player_page_container", "reel_watch_player"]
+    },
+    {
+      "app": "INSTAGRAM_REELS",
+      "packages": ["com.instagram.android"],
+      "wholeApp": false,
+      "viewIds": ["clips_viewer_view_pager", "clips_viewer_container", "clips_video_container"]
+    },
+    {
+      "app": "TIKTOK",
+      "packages": ["com.zhiliaoapp.musically", "com.ss.android.ugc.trill"],
+      "wholeApp": true,
+      "viewIds": []
+    },
+    {
+      "app": "X",
+      "packages": ["com.twitter.android"],
+      "wholeApp": true,
+      "viewIds": []
+    },
+    {
+      "app": "FACEBOOK_REELS",
+      "packages": ["com.facebook.katana"],
+      "wholeApp": false,
+      "viewIds": []
+    }
+  ]
+}
