@@ -67,7 +67,7 @@ fun AppUsageRow(usage: AppUsage, maxMinutes: Int, modifier: Modifier = Modifier)
 
     Column(modifier.fillMaxWidth().padding(vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AppBadge(usage.app.shortLabel, accent)
+            AppIcon(usage.app)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(usage.app.displayName, style = MaterialTheme.typography.titleMedium)

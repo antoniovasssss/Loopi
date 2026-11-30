@@ -15,20 +15,20 @@ interface UsageRepository {
     fun setFocusMode(on: Boolean)
     fun setBreakMode(on: Boolean)
     fun updateLimits(limits: Limits)
+
+    /** Start a new day if the date has changed. */
+    fun refresh() = Unit
 }
 
-/**
- * Milestone 1: in-memory fake data so the UI can be built and previewed.
- * Replaced by a Room/DataStore-backed implementation (injected with Hilt) in M3.
- */
+/** Sample data for @Preview screens only. The real app uses [UsageStore]. */
 object FakeUsageRepository : UsageRepository {
 
     val sampleUsage = listOf(
-        AppUsage(TrackedApp.YOUTUBE_SHORTS, minutes = 12, swipes = 48),
-        AppUsage(TrackedApp.X, minutes = 9, swipes = 22),
-        AppUsage(TrackedApp.INSTAGRAM_REELS, minutes = 6, swipes = 31),
-        AppUsage(TrackedApp.TIKTOK, minutes = 3, swipes = 19),
-        AppUsage(TrackedApp.FACEBOOK_REELS, minutes = 0, swipes = 0),
+        AppUsage(TrackedApp.YOUTUBE_SHORTS, seconds = 12 * 60, swipes = 48),
+        AppUsage(TrackedApp.X, seconds = 9 * 60, swipes = 22),
+        AppUsage(TrackedApp.INSTAGRAM_REELS, seconds = 6 * 60, swipes = 31),
+        AppUsage(TrackedApp.TIKTOK, seconds = 3 * 60, swipes = 19),
+        AppUsage(TrackedApp.FACEBOOK_REELS, seconds = 0, swipes = 0),
     )
 
     private val _usage = MutableStateFlow(sampleUsage)

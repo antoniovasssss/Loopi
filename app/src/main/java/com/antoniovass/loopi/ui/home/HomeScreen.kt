@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -38,13 +39,25 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.antoniovass.loopi.AppInfo
 import com.antoniovass.loopi.data.FakeUsageRepository
+import com.antoniovass.loopi.data.UsageStore
+import com.antoniovass.loopi.model.DayRecord
+import com.antoniovass.loopi.model.FocusSchedule
 import com.antoniovass.loopi.model.UserSettings
+import com.antoniovass.loopi.ui.schedules.SchedulesCard
+import com.antoniovass.loopi.data.WeekReport
+import com.antoniovass.loopi.ui.report.WeeklyReportCard
+import com.antoniovass.loopi.ui.report.rememberWeekReport
+import java.time.LocalDateTime
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.produceState
 import com.antoniovass.loopi.service.DetectionState
 import com.antoniovass.loopi.service.LiveStatus
 import com.antoniovass.loopi.ui.components.AppUsageRow
 import com.antoniovass.loopi.ui.components.FocusModeCard
 import com.antoniovass.loopi.ui.components.SectionCard
 import com.antoniovass.loopi.ui.components.StatChip
+import com.antoniovass.loopi.ui.components.UsageRing
+import com.antoniovass.loopi.ui.components.ringColorFor
 import com.antoniovass.loopi.ui.theme.Amber
 import com.antoniovass.loopi.ui.theme.Coral
 import com.antoniovass.loopi.ui.theme.Ink
@@ -55,15 +68,33 @@ import com.antoniovass.loopi.ui.theme.Violet
 @Composable
 fun HomeScreen(
     onOpenSettings: () -> Unit,
+    onOpenSchedules: () -> Unit,
+    onOpenReport: () -> Unit,
     viewModel: HomeViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val live by DetectionState.status.collectAsStateWithLifecycle()
+    val schedules by UsageStore.schedules.collectAsStateWithLifecycle()
+    val history by UsageStore.history.collectAsStateWithLifecycle()
+    // Re-check every 30 s so "Active now" appears/disappears on time.
+    val now by produceState(initialValue = LocalDateTime.now()) {
+        while (true) {
+            delay(30_000)
+            value = LocalDateTime.now()
+        }
+    }
+    val report = rememberWeekReport()
     HomeContent(
         state = state,
         live = live,
+        report = report,
+        onOpenReport = onOpenReport,
+        schedules = schedules,
+        history = history,
+        now = now,
         onFocusModeChange = viewModel::onFocusModeChange,
         onOpenSettings = onOpenSettings,
+        onOpenSchedules = onOpenSchedules,
     )
 }
 
@@ -72,8 +103,14 @@ fun HomeScreen(
 fun HomeContent(
     state: HomeUiState,
     live: LiveStatus = LiveStatus(),
+    report: WeekReport? = null,
+    onOpenReport: () -> Unit = {},
+    schedules: List<FocusSchedule> = emptyList(),
+    history: List<DayRecord> = emptyList(),
+    now: LocalDateTime = LocalDateTime.now(),
     onFocusModeChange: (Boolean) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenSchedules: () -> Unit = {},
 ) {
     Scaffold(
         containerColor = Ink,
@@ -100,10 +137,23 @@ fun HomeContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                LoopiScene(
-                    usedMinutes = state.totalMinutes,
-                    limitMinutes = state.limits.dailyMinutes,
-                )
+                val fraction = if (state.limits.dailyMinutes > 0) {
+                    state.totalMinutes.toFloat() / state.limits.dailyMinutes
+                } else 0f
+                val glow = ringColorFor(fraction.coerceIn(0f, 1f))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(Brush.radialGradient(listOf(glow.copy(alpha = 0.12f), Ink)))
+                        .padding(vertical = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    UsageRing(
+                        usedMinutes = state.totalMinutes,
+                        limitMinutes = state.limits.dailyMinutes,
+                        modifier = Modifier.fillMaxWidth(0.72f),
+                    )
+                }
             }
 
             item {
@@ -116,7 +166,14 @@ fun HomeContent(
                 }
             }
 
-            item { DetectionCard(status = live) }
+            item {
+                DataSavedCard(todayMb = state.usage.sumOf { it.dataMb }, history = history)
+            }
+
+            // Only shown until feed detection is switched on (a one-time setup).
+            if (!live.serviceRunning) {
+                item { DetectionCard(status = live) }
+            }
 
             if (state.breakMode) {
                 item { BreakModeBanner() }
@@ -139,6 +196,14 @@ fun HomeContent(
 
             item {
                 FocusModeCard(enabled = state.focusMode, onToggle = onFocusModeChange)
+            }
+
+            item {
+                SchedulesCard(schedules = schedules, now = now, onClick = onOpenSchedules)
+            }
+
+            report?.let { r ->
+                item { WeeklyReportCard(report = r, onClick = onOpenReport) }
             }
         }
     }

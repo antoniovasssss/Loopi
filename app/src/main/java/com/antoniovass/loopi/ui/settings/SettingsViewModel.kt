@@ -1,8 +1,8 @@
 package com.antoniovass.loopi.ui.settings
 
 import androidx.lifecycle.ViewModel
-import com.antoniovass.loopi.data.FakeUsageRepository
 import com.antoniovass.loopi.data.UsageRepository
+import com.antoniovass.loopi.data.UsageStore
 import com.antoniovass.loopi.model.UserSettings
 import kotlinx.coroutines.flow.StateFlow
 
@@ -13,7 +13,7 @@ enum class LimitType(val title: String, val range: IntRange, val step: Int) {
 }
 
 class SettingsViewModel(
-    private val repo: UsageRepository = FakeUsageRepository,
+    private val repo: UsageRepository = UsageStore,
 ) : ViewModel() {
 
     val settings: StateFlow<UserSettings> = repo.settings

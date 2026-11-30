@@ -8,13 +8,15 @@ import org.json.JSONObject
 /**
  * How to recognise one app's short-form feed.
  * - wholeApp = true: the whole app counts as the feed (TikTok, X).
- * - otherwise: the feed is open when any of [viewIds] is visible on screen.
+ * - otherwise: the feed is open when any of [viewIds] is visible on screen,
+ *   OR a tab labelled with one of [selectedLabels] (e.g. "Reels", "Shorts") is selected.
  */
 data class AppRule(
     val app: TrackedApp,
     val packages: List<String>,
     val wholeApp: Boolean,
     val viewIds: List<String>,
+    val selectedLabels: List<String> = emptyList(),
 )
 
 /** Rules loaded from assets/detection_rules.json, so they can be updated without code changes. */
@@ -45,6 +47,7 @@ class DetectionRules(val version: Int, rules: List<AppRule>) {
                     packages = obj.getJSONArray("packages").toStringList(),
                     wholeApp = obj.optBoolean("wholeApp", false),
                     viewIds = obj.optJSONArray("viewIds")?.toStringList() ?: emptyList(),
+                    selectedLabels = obj.optJSONArray("selectedLabels")?.toStringList() ?: emptyList(),
                 )
             }
             return DetectionRules(root.optInt("version", 1), rules)
