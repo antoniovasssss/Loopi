@@ -1,6 +1,6 @@
 <div align="center">
 
-# Loopi
+# Loopi!
 
 **Break the scroll loop. Take back your time.**
 
